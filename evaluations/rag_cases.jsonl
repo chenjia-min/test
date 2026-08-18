@@ -1,0 +1,6 @@
+{"query":"订单超过30分钟没有支付会怎么样？","expected_source":"order_rules.md","expected_terms":["自动关闭","释放库存"],"top_k":3}
+{"query":"未发货订单申请退款多久审核？","expected_source":"refund_rules.md","expected_terms":["24小时","原支付渠道"],"top_k":3}
+{"query":"银行卡退款一般多久能到账？","expected_source":"refund_rules.md","expected_terms":["1至7个工作日"],"top_k":3}
+{"query":"订单退款以后购物积分怎么处理？","expected_source":"member_rules.md","expected_terms":["撤销"],"top_k":3}
+{"query":"GMV 是否扣除退款和运费？","expected_source":"sales_data_dictionary.md","expected_terms":["不扣退款","不含运费"],"top_k":3}
+{"query":"paid_at 字段代表什么时间？","expected_source":"sales_data_dictionary.md","expected_terms":["支付成功时间"],"top_k":3}
