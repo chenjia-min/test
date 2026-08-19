@@ -45,6 +45,40 @@ def create_model_client() -> AsyncOpenAI:
         timeout=settings.model_timeout_seconds,
     )
 
+async def run_text_generation(
+    system_prompt: str,
+    user_message: str,
+) -> str:
+    """不调用工具，只进行一次文本生成。"""
+
+    settings = get_settings()
+    client = create_model_client()
+
+    response = await client.chat.completions.create(
+        model=settings.model_name,
+        messages=[
+            {
+                "role": "system",
+                "content": system_prompt,
+            },
+            {
+                "role": "user",
+                "content": user_message,
+            },
+        ],
+        temperature=0,
+    )
+
+    content = response.choices[0].message.content
+
+    if not content:
+        raise RuntimeError("模型没有返回文本内容")
+
+    return content.strip()
+
+#run_function_calling()：模型可以自主选择工具。
+#run_text_generation()：没有传入 tools，只能根据已检索资料生成文字。
+
 
 async def run_function_calling(
     user_message: str,

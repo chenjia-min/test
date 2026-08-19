@@ -1,6 +1,20 @@
-{"query":"订单超过30分钟没有支付会怎么样？","expected_source":"order_rules.md","expected_terms":["自动关闭","释放库存"],"top_k":3}
-{"query":"未发货订单申请退款多久审核？","expected_source":"refund_rules.md","expected_terms":["24小时","原支付渠道"],"top_k":3}
-{"query":"银行卡退款一般多久能到账？","expected_source":"refund_rules.md","expected_terms":["1至7个工作日"],"top_k":3}
-{"query":"订单退款以后购物积分怎么处理？","expected_source":"member_rules.md","expected_terms":["撤销"],"top_k":3}
-{"query":"GMV 是否扣除退款和运费？","expected_source":"sales_data_dictionary.md","expected_terms":["不扣退款","不含运费"],"top_k":3}
-{"query":"paid_at 字段代表什么时间？","expected_source":"sales_data_dictionary.md","expected_terms":["支付成功时间"],"top_k":3}
+{"id":"rag-001","query":"订单超过30分钟没有支付会怎么样？","answerable":true,"expected_sources":["order_rules.md"],"expected_terms":["自动关闭","释放库存"],"top_k":3}
+{"id":"rag-002","query":"已支付但还没有发货的订单如何取消？","answerable":true,"expected_sources":["order_rules.md"],"expected_terms":["冻结出库任务","退款规则"],"top_k":3}
+{"id":"rag-003","query":"物流签收后用户一直不操作，系统多久自动确认收货？","answerable":true,"expected_sources":["order_rules.md"],"expected_terms":["7天","自动确认"],"top_k":3}
+{"id":"rag-004","query":"未发货订单申请退款需要多久审核？","answerable":true,"expected_sources":["refund_rules.md"],"expected_terms":["24小时","原支付渠道"],"top_k":3}
+{"id":"rag-005","query":"七天无理由退货从什么时候开始计算？","answerable":true,"expected_sources":["refund_rules.md"],"expected_terms":["签收次日零时","7个自然日"],"top_k":3}
+{"id":"rag-006","query":"银行卡退款一般需要多久才能到账？","answerable":true,"expected_sources":["refund_rules.md"],"expected_terms":["1至7个工作日"],"top_k":3}
+{"id":"rag-007","query":"购物积分的有效期到什么时候？","answerable":true,"expected_sources":["member_rules.md"],"expected_terms":["次年年底"],"top_k":3}
+{"id":"rag-008","query":"订单退款以后已经获得的积分怎么处理？","answerable":true,"expected_sources":["member_rules.md"],"expected_terms":["撤销"],"top_k":3}
+{"id":"rag-009","query":"订单完成以后成长值多久可以到账？","answerable":true,"expected_sources":["member_rules.md"],"expected_terms":["24小时"],"top_k":3}
+{"id":"rag-010","query":"paid_at字段表示下单时间还是支付时间？","answerable":true,"expected_sources":["sales_data_dictionary.md"],"expected_terms":["支付成功时间","不是下单时间"],"top_k":3}
+{"id":"rag-011","query":"GMV是否扣除退款金额，是否包含运费？","answerable":true,"expected_sources":["sales_data_dictionary.md"],"expected_terms":["不扣退款","不含运费"],"top_k":3}
+{"id":"rag-012","query":"refund_amount是否包含申请中和退款失败的金额？","answerable":true,"expected_sources":["sales_data_dictionary.md"],"expected_terms":["成功退回","不含申请中或失败金额"],"top_k":3}
+{"id":"rag-013","query":"北京明天的天气和最高气温是多少？","answerable":false,"expected_sources":[],"expected_terms":[],"top_k":3}
+{"id":"rag-014","query":"现在适合买入哪一只股票？","answerable":false,"expected_sources":[],"expected_terms":[],"top_k":3}
+{"id":"rag-015","query":"研究生考试报名时间是什么时候？","answerable":false,"expected_sources":[],"expected_terms":[],"top_k":3}
+{"id":"rag-016","query":"感冒发烧应该服用什么药？","answerable":false,"expected_sources":[],"expected_terms":[],"top_k":3}
+{"id":"rag-017","query":"Java虚拟机的垃圾回收算法有哪些？","answerable":false,"expected_sources":[],"expected_terms":[],"top_k":3}
+{"id":"rag-018","query":"钱退回银行卡通常要等几天？","answerable":true,"expected_sources":["refund_rules.md"],"expected_terms":["1至7个工作日"],"top_k":3}
+{"id":"rag-019","query":"退货以后之前送的购物积分会不会收回？","answerable":true,"expected_sources":["member_rules.md"],"expected_terms":["撤销"],"top_k":3}
+{"id":"rag-020","query":"退款以后GMV和购物积分分别怎么处理？","answerable":true,"expected_sources":["sales_data_dictionary.md","member_rules.md"],"expected_terms":["不扣退款","撤销"],"top_k":5}

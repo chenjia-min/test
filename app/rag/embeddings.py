@@ -1,35 +1,74 @@
-"""Deterministic, dependency-free text embeddings suitable for local retrieval."""
+"""使用BGE模型生成文本向量。"""
 
 from __future__ import annotations
 
-import hashlib
-import math
-import re
+import numpy as np
+from numpy.typing import NDArray
+from sentence_transformers import SentenceTransformer
 
 
-class HashingEmbedder:
-    def __init__(self, dimension: int = 512) -> None:
-        if dimension < 32:
-            raise ValueError("dimension must be at least 32")
-        self.dimension = dimension
+class BGEEmbedder:
+    """中文文本向量模型。"""
 
-    @staticmethod
-    def _tokens(text: str) -> list[str]:
-        normalized = re.sub(r"\s+", "", text.casefold())
-        chinese = [char for char in normalized if "\u4e00" <= char <= "\u9fff"]
-        bigrams = [normalized[i : i + 2] for i in range(max(0, len(normalized) - 1))]
-        words = re.findall(r"[a-z0-9_]+", text.casefold())
-        return chinese + bigrams + words
+    QUERY_INSTRUCTION = (
+        "为这个句子生成表示以用于检索相关文章："
+    )
 
-    def embed(self, text: str) -> list[float]:
-        vector = [0.0] * self.dimension
-        for token in self._tokens(text):
-            digest = hashlib.blake2b(token.encode("utf-8"), digest_size=8).digest()
-            value = int.from_bytes(digest, "big")
-            index = value % self.dimension
-            vector[index] += -1.0 if value & 1 else 1.0
-        norm = math.sqrt(sum(value * value for value in vector))
-        return [value / norm for value in vector] if norm else vector
+    def __init__(
+        self,
+        model_name: str = "BAAI/bge-small-zh-v1.5",
+        device: str = "cpu",
+    ) -> None:
+        self.model_name = model_name
 
-    def embed_many(self, texts: list[str]) -> list[list[float]]:
-        return [self.embed(text) for text in texts]
+        self.model = SentenceTransformer(
+            model_name,
+            device=device,
+        )
+
+    def embed_documents(
+        self,
+        texts: list[str],
+    ) -> NDArray[np.float32]:
+        """对文档片段进行向量化。"""
+
+        if not texts:
+            return np.empty(
+                shape=(0, 0),
+                dtype=np.float32,
+            )
+
+        vectors = self.model.encode(
+            texts,
+            normalize_embeddings=True,
+            show_progress_bar=True,
+        )
+
+        return np.asarray(
+            vectors,
+            dtype=np.float32,
+        )
+
+    def embed_query(
+        self,
+        query: str,
+    ) -> NDArray[np.float32]:
+        """对用户问题进行向量化。"""
+
+        if not query.strip():
+            raise ValueError("query不能为空")
+
+        query_with_instruction = (
+            self.QUERY_INSTRUCTION + query.strip()
+        )
+
+        vector = self.model.encode(
+            query_with_instruction,
+            normalize_embeddings=True,
+            show_progress_bar=False,
+        )
+
+        return np.asarray(
+            vector,
+            dtype=np.float32,
+        )
