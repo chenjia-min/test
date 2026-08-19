@@ -2,31 +2,7 @@ from app.agents.state import AgentState, RouteName
 
 
 def classify_route(message: str) -> RouteName:
-    normalized = message.lower()
-
-    document_keywords = (
-        "文档",
-        "定义",
-        "制度",
-        "说明",
-        "口径",
-    )
-
-    database_entities = (
-        "员工",
-        "部门",
-        "工资",
-        "薪资",
-        "安全事件",
-        "记录",
-        "数据库",
-        "数据表",
-        "字段",
-        "销售额",
-        "订单",
-        "客户",
-        "地区",
-    )
+    normalized = message.casefold()
 
     query_actions = (
         "多少",
@@ -41,30 +17,73 @@ def classify_route(message: str) -> RouteName:
         "列出",
     )
 
-    if any(
-        keyword in normalized
-        for keyword in document_keywords
-    ):
-        return "rag"
-
-    has_database_entity = any(
-        keyword in normalized
-        for keyword in database_entities
+    database_entities = (
+        "员工",
+        "部门",
+        "工资",
+        "薪资",
+        "记录",
+        "数据库",
+        "数据表",
+        "销售额",
+        "订单数",
+        "客户数",
+        "各地区",
     )
+
+    rag_keywords = (
+        "文档",
+        "规则",
+        "制度",
+        "定义",
+        "说明",
+        "口径",
+        "退款",
+        "售后",
+        "积分",
+        "会员",
+        "优惠券",
+        "gmv",
+        "paid_at",
+        "pay_amount",
+        "refund_amount",
+        "有效期",
+        "发货",
+        "到账",
+        "取消订单",
+        "自动确认收货",
+    )
+
     has_query_action = any(
         keyword in normalized
         for keyword in query_actions
     )
 
+    has_database_entity = any(
+        keyword in normalized
+        for keyword in database_entities
+    )
+
+    has_rag_keyword = any(
+        keyword in normalized
+        for keyword in rag_keywords
+    )
+
+    # 明确的统计查询优先进入Text-to-SQL
     if (
         "sql" in normalized
-        or has_database_entity
-        and has_query_action
+        or (
+            has_query_action
+            and has_database_entity
+        )
     ):
         return "text_to_sql"
 
-    return "research"
+    # 业务规则、指标定义等进入RAG
+    if has_rag_keyword:
+        return "rag"
 
+    return "research"
 def route_node(state: AgentState) -> dict:
     next_step = state["step_count"] + 1
     route = classify_route(state["user_message"])

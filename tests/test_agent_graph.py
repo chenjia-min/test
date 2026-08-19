@@ -83,14 +83,45 @@ async def test_rag_route(
         return {
             "ok": True,
             "data": {
+                "query": raw_arguments["query"],
+                "refused": False,
+                "answer": "原始检索片段",
+                "citations": [
+                    {
+                        "chunk_id": "chunk-001",
+                        "source": (
+                            "sales_data_dictionary.md"
+                        ),
+                        "title": "销售数据字典",
+                        "heading": "GMV与净销售额",
+                        "score": 0.88,
+                    }
+                ],
                 "results": [
                     {
-                        "title": "销售额指标定义",
-                        "content": ("销售额是已完成订单的含税金额。"),
+                        "id": "chunk-001",
+                        "source": (
+                            "sales_data_dictionary.md"
+                        ),
+                        "title": "销售数据字典",
+                        "heading": "GMV与净销售额",
+                        "text": (
+                            "GMV通常不扣退款且不含运费。"
+                        ),
+                        "score": 0.88,
                     }
-                ]
+                ],
             },
         }
+
+    async def fake_text_generation(
+        system_prompt: str,
+        user_message: str,
+    ) -> str:
+        assert "参考资料" in user_message
+        assert "GMV" in user_message
+
+        return "GMV通常不扣除退款金额，且不包含运费。"
 
     monkeypatch.setattr(
         executors,
@@ -98,14 +129,25 @@ async def test_rag_route(
         fake_dispatch_tool,
     )
 
+    monkeypatch.setattr(
+        executors,
+        "run_text_generation",
+        fake_text_generation,
+    )
+
     graph = build_agent_graph()
 
-    result = await graph.ainvoke(create_initial_state("文档中销售额的定义是什么"))
+    result = await graph.ainvoke(
+        create_initial_state(
+            "文档中GMV的定义是什么"
+        )
+    )
 
     assert result["route"] == "rag"
-    assert result["answer"]
+    assert "不扣除退款" in result["answer"]
+    assert "sales_data_dictionary.md" in result["answer"]
     assert result["reflection_passed"] is True
-
+    assert result["error"] is None
 
 # research路由测试
 @pytest.mark.asyncio
@@ -204,3 +246,62 @@ async def test_retry_uses_reflection_feedback(
     assert "执行结果为空" in received_messages[1]
     assert result["reflection_passed"] is True
     assert result["retry_count"] == 1
+
+#拒答测试
+@pytest.mark.asyncio
+async def test_rag_refuses_unrelated_question(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    model_called = False
+
+    def fake_dispatch_tool(
+        tool_name: str,
+        raw_arguments: dict,
+    ) -> dict:
+        return {
+            "ok": True,
+            "data": {
+                "query": raw_arguments["query"],
+                "refused": True,
+                "answer": (
+                    "根据当前知识库无法回答该问题。"
+                ),
+                "citations": [],
+                "results": [],
+            },
+        }
+
+    async def fake_text_generation(
+        system_prompt: str,
+        user_message: str,
+    ) -> str:
+        nonlocal model_called
+        model_called = True
+        return "不应该生成该回答"
+
+    monkeypatch.setattr(
+        executors,
+        "dispatch_tool",
+        fake_dispatch_tool,
+    )
+
+    monkeypatch.setattr(
+        executors,
+        "run_text_generation",
+        fake_text_generation,
+    )
+
+    graph = build_agent_graph()
+
+    result = await graph.ainvoke(
+        create_initial_state(
+            "文档中北京明天天气怎么样"
+        )
+    )
+
+    assert result["route"] == "rag"
+    assert result["answer"] == (
+        "根据当前知识库无法回答该问题。"
+    )
+    assert model_called is False
+    assert result["reflection_passed"] is True
